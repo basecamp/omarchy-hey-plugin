@@ -35,3 +35,18 @@ test("missing CLI state hides header actions", () => {
   assert.match(panel, /id:\s*settingsButton\s*visible:\s*!root\.missingCli/)
   assert.match(panel, /id:\s*refreshButton\s*visible:\s*!root\.missingCli/)
 })
+
+test("bar icon uses the bar's effective foreground when there is no unread mail", () => {
+  const start = panel.indexOf("BarIconButton {")
+  const end = panel.indexOf("\n  KeyboardPanel", start)
+  const button = panel.slice(start, end)
+
+  assert.match(button, /HeyIcon\s*\{[\s\S]*?color:\s*service\.unreadCount > 0 \? root\.urgent : button\.foreground/)
+  assert.match(panel, /id:\s*heroIcon[\s\S]*?color:\s*root\.foreground/)
+})
+
+test("HEY icon tints via an alpha-masked Rectangle", () => {
+  const icon = fs.readFileSync(path.join(__dirname, "..", "HeyIcon.qml"), "utf8")
+  assert.doesNotMatch(icon, /\bcolorization\b/)
+  assert.match(icon, /Rectangle\s*\{[\s\S]*?anchors\.fill:\s*sourceImage[\s\S]*?color:\s*root\.color[\s\S]*?layer\.enabled:\s*true[\s\S]*?layer\.effect:\s*MultiEffect\s*\{[\s\S]*?maskEnabled:\s*true[\s\S]*?maskSource:\s*sourceImage[\s\S]*?maskThresholdMin:\s*0\.5[\s\S]*?maskSpreadAtMin:\s*1\.0/)
+})
